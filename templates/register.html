@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+    <div class="glass-panel" style="width: 100%; max-width: 500px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Create an Account</h2>
+            <p style="color: #94a3b8;">Join Nexus Placement Portal Today</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST" id="registerForm">
+            
+            <div class="form-group">
+                <label>I am a...</label>
+                <div style="display: flex; gap: 1rem;">
+                    <label style="flex: 1; cursor: pointer; text-align: center;">
+                        <input type="radio" name="role" value="student" checked onchange="toggleRoleFields()" style="display: none;">
+                        <div class="role-card" id="studentCard" style="border: 2px solid var(--accent-color); padding: 1rem; border-radius: 8px; transition: all 0.3s; background: rgba(59,130,246,0.1);">
+                            <i class="fa-solid fa-user-graduate" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--accent-color);"></i>
+                            <div style="font-weight: 500;">Student</div>
+                        </div>
+                    </label>
+                    <label style="flex: 1; cursor: pointer; text-align: center;">
+                        <input type="radio" name="role" value="company" onchange="toggleRoleFields()" style="display: none;">
+                        <div class="role-card" id="companyCard" style="border: 2px solid var(--glass-border); padding: 1rem; border-radius: 8px; transition: all 0.3s; color: #94a3b8;">
+                            <i class="fa-solid fa-building" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                            <div style="font-weight: 500;">Company</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-user" style="position: absolute; top: 50%; transform: translateY(-50%); left: 1rem; color: #64748b;"></i>
+                    <input type="text" id="name" name="name" class="form-control" style="padding-left: 2.5rem;" required>
+                </div>
+            </div>
+
+            <!-- Dynamic field for companies only -->
+            <div class="form-group" id="companyNameGroup" style="display: none;">
+                <label for="company_name">Company Name</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-briefcase" style="position: absolute; top: 50%; transform: translateY(-50%); left: 1rem; color: #64748b;"></i>
+                    <input type="text" id="company_name" name="company_name" class="form-control" style="padding-left: 2.5rem;">
+                </div>
+            </div>
+
+            <div class="form-group" id="industryGroup" style="display: none;">
+                <label for="industry">Industry</label>
+                <input type="text" id="industry" name="industry" class="form-control" placeholder="e.g. IT, Finance, Healthcare">
+            </div>
+
+            <div class="form-group" id="websiteGroup" style="display: none;">
+                <label for="website">Company Website</label>
+                <input type="url" id="website" name="website" class="form-control" placeholder="https://example.com">
+            </div>
+
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-envelope" style="position: absolute; top: 50%; transform: translateY(-50%); left: 1rem; color: #64748b;"></i>
+                    <input type="email" id="email" name="email" class="form-control" style="padding-left: 2.5rem;" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; top: 50%; transform: translateY(-50%); left: 1rem; color: #64748b;"></i>
+                    <input type="password" id="password" name="password" class="form-control" style="padding-left: 2.5rem;" required minlength="6">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                Create Account
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 2rem; color: #94a3b8; font-size: 0.9rem;">
+            Already have an account? <a href="{{ url_for('login') }}" style="color: var(--accent-color); text-decoration: none;">Sign In</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    function toggleRoleFields() {
+        const role = document.querySelector('input[name="role"]:checked').value;
+        const studentCard = document.getElementById('studentCard');
+        const companyCard = document.getElementById('companyCard');
+        const companyFields = ['companyNameGroup','industryGroup','websiteGroup'];
+        const companyNameInput = document.getElementById('company_name');
+
+        if (role === 'company') {
+            companyCard.style.borderColor = 'var(--accent-color)';
+            companyCard.style.background = 'rgba(59,130,246,0.1)';
+            companyCard.style.color = 'var(--text-color)';
+            studentCard.style.borderColor = 'var(--glass-border)';
+            studentCard.style.background = 'transparent';
+            studentCard.style.color = '#94a3b8';
+            companyFields.forEach(id => document.getElementById(id).style.display = 'block');
+            companyNameInput.required = true;
+        } else {
+            studentCard.style.borderColor = 'var(--accent-color)';
+            studentCard.style.background = 'rgba(59,130,246,0.1)';
+            studentCard.style.color = 'var(--text-color)';
+            companyCard.style.borderColor = 'var(--glass-border)';
+            companyCard.style.background = 'transparent';
+            companyCard.style.color = '#94a3b8';
+            companyFields.forEach(id => document.getElementById(id).style.display = 'none');
+            companyNameInput.required = false;
+        }
+    }
+</script>
+{% endblock %}

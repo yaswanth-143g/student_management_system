@@ -1,0 +1,1225 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="dashboard-container">
+  <div class="sidebar glass-panel" style="padding:1.5rem 1rem;">
+    <h3
+      style="padding-left:1rem;margin-bottom:1.5rem;font-size:.8rem;color:#64748b;text-transform:uppercase;letter-spacing:.1em;">
+      Student Menu</h3>
+    <ul>
+      <li><a href="#" class="active" onclick="showSection('overview',this)"><i class="fa-solid fa-house"></i>
+          Overview</a></li>
+      <li><a href="#" onclick="showSection('profile',this)"><i class="fa-solid fa-user"></i> My Profile</a></li>
+      <li><a href="#" onclick="showSection('jobs',this)"><i class="fa-solid fa-briefcase"></i> Job Openings</a></li>
+      <li><a href="#" onclick="showSection('applications',this)"><i class="fa-solid fa-bars-progress"></i> My
+          Applications</a></li>
+      <li><a href="#" onclick="showSection('drives',this)"><i class="fa-solid fa-calendar-days"></i> Placement
+          Drives</a></li>
+      <li><a href="#" onclick="showSection('interviews',this)"><i class="fa-solid fa-calendar-check"></i> Interviews</a>
+      </li>
+      <li><a href="#" onclick="showSection('ai_mentor',this)"><i class="fa-solid fa-robot"></i> AI Career Mentor</a>
+      </li>
+      <li><a href="#" onclick="showSection('notifications',this)">
+          <i class="fa-solid fa-bell"></i> Notifications
+          {% if notif_count > 0 %}
+          <span
+            style="background:var(--danger);color:#fff;padding:.1rem .45rem;border-radius:9999px;font-size:.72rem;margin-left:.3rem;">{{
+            notif_count }}</span>
+          {% endif %}
+        </a></li>
+      <li><a href="#" onclick="showSection('settings',this)"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      <li style="margin-top:1.5rem;border-top:1px solid var(--glass-border);padding-top:1rem;">
+        <a href="{{ url_for('logout') }}" style="color:var(--danger);"><i class="fa-solid fa-right-from-bracket"></i>
+          Logout</a>
+      </li>
+    </ul>
+
+  </div>
+
+  <div class="main-content">
+
+    <!-- ── OVERVIEW ───────────────────────────────────────── -->
+    <div id="section_overview">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          {% if student and student.photo_url %}
+          <img src="{{ url_for('static', filename='uploads/' + student.photo_url) }}" alt="Profile photo"
+            style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--glass-border);">
+          {% else %}
+          <div
+            style="width:48px;height:48px;border-radius:50%;background:rgba(59,130,246,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fa-solid fa-user" style="color:var(--accent-color);"></i>
+          </div>
+          {% endif %}
+          <h2>Welcome, {{ session.name }} 👋</h2>
+        </div>
+        {% if not (student and student.cgpa) %}
+        <a href="#" onclick="showSection('profile',null)" class="btn btn-outline"
+          style="padding:.5rem 1rem;font-size:.9rem;color:var(--warning);border-color:rgba(245,158,11,.4);">
+          <i class="fa-solid fa-circle-exclamation"></i>&nbsp; Complete Your Profile
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Profile completion -->
+      <div class="glass-panel" style="margin-bottom:1.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+          <p style="font-weight:600;color:#f8fafc;">Profile Completion</p>
+          <p id="profile-completion-label" style="font-weight:700;" data-completion="{{ profile_completion or 0 }}">{{ profile_completion }}%</p>
+        </div>
+        <div style="width:100%;height:8px;border-radius:9999px;background:rgba(255,255,255,.08);overflow:hidden;">
+          <div id="profile-completion-bar"
+            style="height:100%;border-radius:9999px;width:0%; transition: width 0.5s ease, background 0.5s ease;">
+          </div>
+        </div>
+        {% if profile_completion < 100 %} <p style="color:#94a3b8;font-size:.8rem;margin-top:.5rem;">
+          Add your <a href="#" onclick="showSection('profile',null)" style="color:var(--accent-color);">remaining
+            profile details</a> to improve your placement chances.
+          </p>
+          {% endif %}
+      </div>
+
+
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--accent-color);background:rgba(59,130,246,.1);"><i
+              class="fa-solid fa-briefcase"></i></div>
+          <div class="info">
+            <h3>{{ jobs|length }}</h3>
+            <p>Available Jobs</p>
+          </div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--warning);background:rgba(245,158,11,.1);"><i
+              class="fa-solid fa-paper-plane"></i></div>
+          <div class="info">
+            <h3>{{ applications|length }}</h3>
+            <p>Applied</p>
+          </div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:#a78bfa;background:rgba(167,139,250,.1);"><i class="fa-solid fa-star"></i>
+          </div>
+          <div class="info">
+            <h3>{{ applications | selectattr('status','equalto','Shortlisted') | list | length }}</h3>
+            <p>Shortlisted</p>
+          </div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--success);background:rgba(16,185,129,.1);"><i
+              class="fa-solid fa-check-double"></i></div>
+          <div class="info">
+            <h3>{{ applications | selectattr('status','equalto','Selected') | list | length }}</h3>
+            <p>Selected</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 9: ML Placement Prediction Chip -->
+      {% if placement_prob is not none %}
+      <div class="glass-panel" style="margin-top:1.5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;"
+        data-prob="{{ placement_prob }}" id="prediction-chip">
+        <div style="flex-shrink:0;">
+          <div id="prob-gauge"
+            style="width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#f8fafc;">
+            {{ placement_prob }}%
+          </div>
+        </div>
+        <div>
+          <p style="font-weight:600;color:#f8fafc;margin-bottom:.2rem;">
+            🤖 Placement Probability:
+            <span id="prob-text" style="font-weight:700;"></span>
+          </p>
+          <p style="color:#94a3b8;font-size:.85rem;">Based on your CGPA, branch, and skills compared to historical
+            placements.</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if student and student.cgpa %}
+      <div class="glass-panel" style="margin-top:2rem;">
+        <h3 style="margin-bottom:1rem;">My Academic Profile</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center;">
+          <div style="padding:1rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:2rem;font-weight:700;color:var(--accent-color);">{{ student.cgpa }}</div>
+            <div style="color:#94a3b8;font-size:.85rem;margin-top:.25rem;">CGPA</div>
+          </div>
+          <div style="padding:1rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:1.1rem;font-weight:600;color:#f8fafc;">{{ student.branch or '—' }}</div>
+            <div style="color:#94a3b8;font-size:.85rem;margin-top:.25rem;">Branch</div>
+          </div>
+          <div style="padding:1rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:.9rem;font-weight:500;color:#f8fafc;">{{ student.skills or '—' }}</div>
+            <div style="color:#94a3b8;font-size:.85rem;margin-top:.25rem;">Skills</div>
+          </div>
+        </div>
+        <!-- Resume download link -->
+        {% if student.resume_url %}
+        <div style="margin-top:1rem;text-align:center;">
+          <a href="{{ url_for('serve_resume', filename=student.resume_url) }}" target="_blank" class="btn btn-outline"
+            style="padding:.4rem 1rem;font-size:.85rem;color:var(--success);border-color:rgba(16,185,129,.4);">
+            <i class="fa-solid fa-file-pdf"></i>&nbsp; View Current Resume
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if drives %}
+      <div class="glass-panel" style="margin-top:2rem;">
+        <h3 style="margin-bottom:1rem;">Upcoming Placement Drives</h3>
+        {% for d in drives[:2] %}
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--glass-border);">
+          <div>
+            <p style="font-weight:600;color:var(--accent-color);">{{ d.title }}</p>
+            <p style="color:#94a3b8;font-size:.85rem;">📅 {{ d.date }} &nbsp;|&nbsp; 📍 
+              {% if 'http' in d.venue %}
+                <a href="{{ d.venue }}" target="_blank" style="color:var(--accent-color);text-decoration:underline;">Virtual Link</a>
+              {% else %}
+                {{ d.venue }}
+              {% endif %}
+            </p>
+          </div>
+          <span style="color:#64748b;font-size:.8rem;">Min CGPA: {{ d.min_cgpa }}</span>
+        </div>
+        {% endfor %}
+        <div style="text-align:center;margin-top:1rem;">
+          <a href="#" onclick="showSection('drives',null)"
+            style="color:var(--accent-color);text-decoration:none;font-size:.9rem;">View all drives →</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ── PROFILE ─────────────────────────────────────── -->
+    <div id="section_profile" style="display:none;">
+      <!-- Profile completion (mirrors overview) -->
+      <div class="glass-panel" style="grid-column:1/-1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+          <p style="font-weight:600;color:#f8fafc;">Profile Completion</p>
+          <p class="profile-pct-label" style="font-weight:700;">{{ profile_completion }}%</p>
+        </div>
+        <div style="width:100%;height:8px;border-radius:9999px;background:rgba(255,255,255,.08);overflow:hidden;">
+          <div class="profile-pct-bar" style="height:100%;border-radius:9999px;width:0%;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Photo -->
+      <div class="glass-panel" style="grid-column:1/-1;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+        {% if student and student.photo_url %}
+        <img src="{{ url_for('static', filename='uploads/' + student.photo_url) }}" alt="Profile photo"
+          style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--glass-border);">
+        {% else %}
+        <div
+          style="width:96px;height:96px;border-radius:50%;background:rgba(59,130,246,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fa-solid fa-user" style="font-size:2.5rem;color:var(--accent-color);"></i>
+        </div>
+        {% endif %}
+        <div style="flex:1;min-width:200px;">
+          <h3 style="margin-bottom:.5rem;">Profile Photo</h3>
+          <p style="color:#94a3b8;font-size:.85rem;margin-bottom:.75rem;">PNG or JPG, used across your profile.</p>
+          <form action="{{ url_for('upload_photo') }}" method="POST" enctype="multipart/form-data"
+            style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
+            <input type="file" name="photo" accept=".png,.jpg,.jpeg" required style="color:#cbd5e1;font-size:.85rem;">
+            <button type="submit" class="btn btn-primary" style="padding:.45rem 1rem;font-size:.85rem;">
+              <i class="fa-solid fa-upload"></i>&nbsp; Upload Photo
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Profile Update Form -->
+      <div class="glass-panel" style="grid-column:1/-1;">
+        <form action="{{ url_for('update_profile') }}" method="POST">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group" style="grid-column:1/-1;">
+              <label>Full Name</label>
+              <input type="text" class="form-control" value="{{ session.name }}" disabled
+                style="opacity:.6;cursor:not-allowed;">
+            </div>
+            <div class="form-group">
+              <label>CGPA *</label>
+              <input type="number" step=".01" min="0" max="10" name="cgpa" class="form-control"
+                value="{{ student.cgpa or '' }}" placeholder="e.g. 8.5" required>
+            </div>
+            <div class="form-group">
+              <label>Branch *</label>
+              <input type="text" name="branch" class="form-control" value="{{ student.branch or '' }}"
+                placeholder="e.g. Computer Science" required>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label>Skills (comma-separated) *</label>
+              <input type="text" name="skills" class="form-control" value="{{ student.skills or '' }}"
+                placeholder="e.g. Python, Java, SQL, React" required>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" name="phone" class="form-control" value="{{ student.phone or '' }}"
+                placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+              <label>City / Address</label>
+              <input type="text" name="address" class="form-control" value="{{ student.address or '' }}"
+                placeholder="e.g. Hyderabad">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.5rem;">
+            <i class="fa-solid fa-floppy-disk"></i>&nbsp; Save Profile
+          </button>
+        </form>
+      </div>
+
+      <!-- Feature 1: Resume Upload -->
+      <div class="glass-panel" style="grid-column:1/-1;">
+        <h3 style="margin-bottom:1rem;"><i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i>&nbsp; Resume
+          Upload</h3>
+        {% if student and student.resume_url %}
+        <div
+          style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;padding:.75rem 1rem;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:8px;">
+          <i class="fa-solid fa-circle-check" style="color:var(--success);font-size:1.2rem;"></i>
+          <div style="flex:1;">
+            <p style="color:var(--success);font-weight:600;font-size:.9rem;">Resume uploaded</p>
+            <p style="color:#94a3b8;font-size:.8rem;">{{ student.resume_url }}</p>
+          </div>
+          <a href="{{ url_for('serve_resume', filename=student.resume_url) }}" target="_blank" class="btn btn-outline"
+            style="padding:.35rem .85rem;font-size:.8rem;color:var(--success);border-color:rgba(16,185,129,.4);">
+            <i class="fa-solid fa-eye"></i> View
+          </a>
+        </div>
+        {% endif %}
+        <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data" id="resume-form">
+          <div id="drop-zone"
+            style="border:2px dashed rgba(59,130,246,.35);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;"
+            onclick="document.getElementById('resume-file').click()"
+            ondragover="event.preventDefault();this.style.borderColor='var(--accent-color)'"
+            ondragleave="this.style.borderColor='rgba(59,130,246,.35)'" ondrop="handleDrop(event)">
+            <i class="fa-solid fa-cloud-arrow-up"
+              style="font-size:2rem;color:var(--accent-color);margin-bottom:.75rem;display:block;"></i>
+            <p style="color:#cbd5e1;font-weight:500;" id="drop-text">Click or drag &amp; drop your PDF resume here</p>
+            <p style="color:#64748b;font-size:.8rem;margin-top:.3rem;">PDF only · Max 5 MB</p>
+          </div>
+          <input type="file" id="resume-file" name="resume" accept=".pdf" style="display:none;"
+            onchange="showFileName(this)">
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;" id="upload-btn" disabled>
+            <i class="fa-solid fa-upload"></i>&nbsp; Upload Resume
+          </button>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- ── JOB OPENINGS ───────────────────────────────── -->
+    <div id="section_jobs" style="display:none;">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h2 style="margin-bottom:.2rem;">Job Openings</h2>
+          <p style="color:#64748b;font-size:.85rem;">Browse and apply for available positions. Review each job before
+            applying.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <select id="sort-jobs" class="form-control" style="font-size:.82rem;padding:.4rem .8rem;width:auto;"
+            onchange="applyFilters()">
+            <option value="newest">Newest First</option>
+            <option value="cgpa">Min CGPA ↑</option>
+            <option value="package">Package ↓</option>
+          </select>
+          <span id="job-count-label" style="color:#94a3b8;font-size:.85rem;white-space:nowrap;">{{ jobs|length }}
+            jobs</span>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="glass-panel" style="padding:1rem 1.25rem;margin-bottom:1.25rem;">
+        <p
+          style="font-size:.72rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;">
+          <i class="fa-solid fa-sliders"></i>&nbsp; Filters
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:.78rem;margin-bottom:.3rem;">Search</label>
+            <input type="text" id="filter-q" class="form-control" placeholder="🔍 Title, company, skill..."
+              style="font-size:.88rem;" oninput="applyFilters()">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:.78rem;margin-bottom:.3rem;">Company</label>
+            <select id="filter-company" class="form-control" style="font-size:.88rem;" onchange="applyFilters()">
+              <option value="">All Companies</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:.78rem;margin-bottom:.3rem;">Branch</label>
+            <select id="filter-branch" class="form-control" style="font-size:.88rem;" onchange="applyFilters()">
+              <option value="">All Branches</option>
+              <option>CSE</option>
+              <option>IT</option>
+              <option>ECE</option>
+              <option>EEE</option>
+              <option>MECH</option>
+              <option>CIVIL</option>
+              <option>MBA</option>
+              <option>MCA</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:.78rem;margin-bottom:.3rem;">Type</label>
+            <select id="filter-type" class="form-control" style="font-size:.88rem;" onchange="applyFilters()">
+              <option value="">All Types</option>
+              <option>Full-Time</option>
+              <option>Internship</option>
+              <option>Part-Time</option>
+              <option>Contract</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:.78rem;margin-bottom:.3rem;">Min CGPA ≤</label>
+            <input type="number" id="filter-cgpa" class="form-control" step=".1" min="0" max="10" placeholder="e.g. 7.5"
+              style="font-size:.88rem;" oninput="applyFilters()">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:.78rem;margin-bottom:.3rem;">Min Package (LPA)</label>
+            <input type="number" id="filter-package" class="form-control" step=".1" min="0" placeholder="e.g. 6"
+              style="font-size:.88rem;" oninput="applyFilters()">
+          </div>
+          <div class="form-group" style="margin:0;display:flex;align-items:center;gap:.4rem;height:42px;">
+            <input type="checkbox" id="filter-saved" onchange="applyFilters()"
+              style="width:16px;height:16px;accent-color:var(--accent-color);">
+            <label for="filter-saved" style="font-size:.82rem;margin:0;cursor:pointer;">
+              <i class="fa-solid fa-star" style="color:#fbbf24;"></i> Saved only
+            </label>
+          </div>
+          <button onclick="clearFilters()" class="btn btn-outline"
+            style="padding:.55rem .9rem;font-size:.82rem;height:42px;">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <div id="jobs-container" style="display:grid;gap:1rem;"></div>
+      <div id="jobs-empty" style="display:none;text-align:center;padding:3rem;" class="glass-panel">
+        <i class="fa-solid fa-magnifying-glass"
+          style="font-size:3rem;color:#334155;margin-bottom:1rem;display:block;"></i>
+        <p style="color:#94a3b8;">No jobs match your filters. Try adjusting the search.</p>
+        <button onclick="clearFilters()" class="btn btn-outline" style="margin-top:1rem;padding:.5rem 1.2rem;">Clear
+          Filters</button>
+      </div>
+    </div>
+
+    <div id="section_applications" style="display:none;">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+        <h2>My Applications</h2>
+        <div class="glass-panel" style="padding:.25rem;display:flex;gap:.25rem;border-radius:8px;">
+          <button onclick="filterApplications('active', this)" class="btn btn-primary"
+            style="padding:.4rem 1rem;font-size:.8rem;">Active</button>
+          <button onclick="filterApplications('all', this)" class="btn btn-outline"
+            style="padding:.4rem 1rem;font-size:.8rem;">All History</button>
+        </div>
+      </div>
+
+      {% if applications %}
+      <div id="applications-list" style="display:grid;gap:1.25rem;">
+        {% for app in applications %}
+        <div class="application-card glass-panel" data-status="{{ app.status }}"
+          style="padding:1.5rem;border-radius:12px;transition:transform .2s, border-color .2s;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.75rem;">
+            <div>
+              <h4 style="color:var(--accent-color);font-size:1.05rem;">{{ app.job_title }}</h4>
+              <p style="color:#94a3b8;font-size:.9rem;margin-top:.2rem;"><i class="fa-solid fa-building"></i>&nbsp; {{
+                app.company_name }}</p>
+              <p style="color:#64748b;font-size:.8rem;margin-top:.2rem;">Applied: {{ (app.applied_at or '')[:10] }}</p>
+            </div>
+            <div>
+              {% if app.status == 'Selected' %}
+              <span class="badge-success" style="font-size:.95rem;padding:.35rem .8rem;border-radius:6px;"><i
+                  class="fa-solid fa-circle-check"></i> Selected</span>
+              {% elif app.status == 'Rejected' %}
+              <span class="badge-danger" style="font-size:.95rem;padding:.35rem .8rem;border-radius:6px;"><i
+                  class="fa-solid fa-circle-xmark"></i> Not Selected</span>
+              {% elif app.status == 'Shortlisted' %}
+              <span class="badge-warning" style="font-size:.95rem;padding:.35rem .8rem;border-radius:6px;"><i
+                  class="fa-solid fa-star"></i> Shortlisted</span>
+              {% elif app.status == 'Withdrawn' %}
+              <span
+                style="background:rgba(148,163,184,.1);color:#94a3b8;font-weight:700;font-size:.95rem;padding:.35rem .8rem;border-radius:6px;border:1px solid rgba(148,163,184,.3);">⚪
+                Withdrawn</span>
+              {% elif app.status == 'Interview Scheduled' %}
+              <span
+                style="background:rgba(167,139,250,.1);color:#a78bfa;font-weight:700;font-size:.95rem;padding:.35rem .8rem;border-radius:6px;border:1px solid rgba(167,139,250,.3);">📅
+                Interview</span>
+              {% else %}
+              <span class="badge-muted" style="font-size:.95rem;padding:.35rem .8rem;border-radius:6px;"><i
+                  class="fa-solid fa-spinner fa-spin-fast"></i> Under Review</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Feature 5: Status Timeline -->
+          {% if app.status != 'Withdrawn' %}
+          <!-- Status Timeline -->
+          {% if app.status != 'Withdrawn' %}
+          <div class="status-timeline" style="margin-top:1.5rem;position:relative;">
+            {% set statuses = ['Applied', 'Shortlisted', 'Interview Scheduled', 'Selected'] %}
+            {% set status_icons = {'Applied':'paper-plane','Shortlisted':'star','Interview
+            Scheduled':'calendar-check','Selected':'trophy'} %}
+            {% set current_idx = statuses.index(app.status) if app.status in statuses else (-1 if app.status ==
+            'Rejected'
+            else 0) %}
+
+            <div
+              style="display:flex;align-items:center;justify-content:space-between;padding:0 .5rem;position:relative;">
+              <div class="timeline-line">
+                <div class="timeline-line-fill"
+                  data-progress="{{ ((current_idx / 3) * 100)|int if app.status != 'Rejected' else 0 }}"></div>
+              </div>
+
+              {% for st in statuses %}
+              {% set i = loop.index0 %}
+              <div style="display:flex;flex-direction:column;align-items:center;z-index:1;">
+                <div class="timeline-node {% if i <= current_idx and app.status != 'Rejected' %}active{% endif %}">
+                  <i class="fa-solid fa-{{ status_icons[st] }}"></i>
+                </div>
+                <span class="timeline-text" style="font-size:.7rem;margin-top:.5rem;font-weight:500;"
+                  data-active="{% if i <= current_idx and app.status != 'Rejected' %}true{% else %}false{% endif %}">{{
+                  st
+                  }}</span>
+              </div>
+              {% endfor %}
+
+              {% if app.status == 'Rejected' %}
+              <div style="display:flex;flex-direction:column;align-items:center;z-index:1;">
+                <div class="timeline-node rejected">
+                  <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <span style="font-size:.7rem;margin-top:.5rem;font-weight:700;color:var(--danger);">Rejected</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+          {% else %}
+          <div
+            style="margin-top:1.5rem;padding:1rem;background:rgba(148,163,184,.05);border:1px dashed rgba(148,163,184,.3);border-radius:10px;text-align:center;">
+            <p style="color:#94a3b8;font-size:.85rem;"><i class="fa-solid fa-ban"></i> This application was withdrawn
+              and
+              is no longer active.</p>
+          </div>
+          {% endif %}
+
+          <!-- Interview Details -->
+          {% if app.interview_date %}
+          <div
+            style="margin-top:1rem;padding:1rem;background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2);border-radius:8px;">
+            <p style="color:#a78bfa;font-weight:600;margin-bottom:.5rem;font-size:.9rem;"><i
+                class="fa-solid fa-calendar-check"></i>&nbsp; Interview Details</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem;font-size:.88rem;color:#cbd5e1;">
+              <span>Date: <strong>{{ app.interview_date }}</strong></span>
+              {% if app.interview_time %}<span>Time: <strong>{{ app.interview_time }}</strong></span>{% endif %}
+              {% if app.interview_venue %}
+              <span>Venue: <strong>
+                {% if 'http' in app.interview_venue %}
+                  <a href="{{ app.interview_venue }}" target="_blank" style="color:#a78bfa;text-decoration:underline;">Join Virtual Interview</a>
+                {% else %}
+                  {{ app.interview_venue }}
+                {% endif %}
+              </strong></span>
+            {% endif %}
+              {% if app.interview_result %}<span style="grid-column:1/-1;">Result: <strong>{{ app.interview_result
+                  }}</strong></span>{% endif %}
+            </div>
+            {% if app.remarks %}
+            <p style="color:#94a3b8;font-size:.82rem;margin-top:.5rem;font-style:italic;">"{{ app.remarks }}"</p>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <div style="margin-top:1.5rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
+            <button onclick="toggleHistory('{{ app.id }}', this)" class="btn btn-outline"
+              style="padding:.45rem 1.2rem;font-size:.85rem;border-radius:8px;">
+              <i class="fa-solid fa-clock-rotate-left"></i>&nbsp; View Status History
+            </button>
+            {% if app.status not in ['Selected', 'Rejected', 'Withdrawn'] %}
+            <form action="/student/withdraw/{{ app.id }}" method="POST"
+              onsubmit="return confirm('Are you sure you want to withdraw this application? You will be able to re-apply later if the job is still open.');">
+              <button type="submit" class="btn btn-outline"
+                style="padding:.45rem 1.2rem;font-size:.85rem;color:var(--danger);border-color:rgba(239,68,68,.3);border-radius:8px;">
+                <i class="fa-solid fa-ban"></i>&nbsp; Withdraw Application
+              </button>
+            </form>
+            {% endif %}
+          </div>
+          <div id="history-{{ app.id }}"
+            style="display:none;margin-top:1.25rem;width:100%;padding:1.25rem;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--glass-border);">
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="glass-panel" style="text-align:center;padding:3rem;">
+        <i class="fa-solid fa-paper-plane" style="font-size:3rem;color:#334155;margin-bottom:1rem;display:block;"></i>
+        <p style="color:#94a3b8;">You haven't applied to any jobs yet.</p>
+        <a href="#" onclick="showSection('jobs',null)"
+          style="color:var(--accent-color);text-decoration:none;margin-top:.75rem;display:inline-block;">Browse Jobs
+          →</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ── PLACEMENT DRIVES ───────────────────────────── -->
+    <div id="section_drives" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">Upcoming Placement Drives</h2>
+      {% if drives %}
+      <div style="display:grid;gap:1rem;">
+        {% for d in drives %}
+        <div class="glass-panel" style="padding:1.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+            <div>
+              <h4 style="color:var(--accent-color);font-size:1.1rem;margin-bottom:.4rem;">{{ d.title }}</h4>
+              <div style="display:flex;gap:1.5rem;font-size:.88rem;color:#94a3b8;margin-bottom:.75rem;">
+                <span>📅&nbsp; {{ d.date }}</span><span>📍&nbsp; 
+                {% if 'http' in d.venue %}
+                  <a href="{{ d.venue }}" target="_blank" style="color:var(--accent-color);text-decoration:underline;">Join Meeting</a>
+                {% else %}
+                  {{ d.venue }}
+                {% endif %}
+              </span>
+              </div>
+              {% if d.description %}<p style="color:#cbd5e1;font-size:.9rem;margin-bottom:.75rem;">{{ d.description }}
+              </p>{% endif %}
+              <div style="display:flex;gap:.6rem;font-size:.8rem;flex-wrap:wrap;">
+                <span style="background:rgba(59,130,246,.1);color:#60a5fa;padding:.25rem .6rem;border-radius:4px;">Min
+                  CGPA: {{ d.min_cgpa }}</span>
+                <span style="background:rgba(255,255,255,.05);padding:.25rem .6rem;border-radius:4px;">Branches: {{
+                  d.eligible_branches }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="glass-panel" style="text-align:center;padding:3rem;">
+        <i class="fa-solid fa-calendar-days" style="font-size:3rem;color:#334155;margin-bottom:1rem;display:block;"></i>
+        <p style="color:#94a3b8;">No placement drives scheduled yet.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ── NOTIFICATIONS ──────────────────────────────── -->
+    <div id="section_notifications" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <h2>Notifications</h2>
+        {% if notifications %}
+        <a href="{{ url_for('mark_notifications_read') }}" class="btn btn-outline"
+          style="padding:.5rem 1rem;font-size:.85rem;">
+          <i class="fa-solid fa-check-double"></i>&nbsp; Mark All Read
+        </a>
+        {% endif %}
+      </div>
+      {% if notifications %}
+      <div style="display:grid;gap:.6rem;">
+        {% for n in notifications %}
+        <div class="notif-card {% if not n.is_read %}unread{% endif %}">
+          <div style="font-size:1.2rem;flex-shrink:0;margin-top:.1rem;">
+            {% if n.type == 'success' %}✅{% elif n.type == 'warning' %}⚠️{% elif n.type == 'error' %}❌{% else %}📣{%
+            endif %}
+          </div>
+          <div style="flex:1;">
+            <p class="notif-msg">{{ n.message }}</p>
+            <p style="color:#64748b;font-size:.78rem;margin-top:.25rem;">{{ (n.created_at or '')[:16] }}</p>
+          </div>
+          {% if not n.is_read %}
+          <div
+            style="width:8px;height:8px;background:var(--accent-color);border-radius:50%;flex-shrink:0;margin-top:.4rem;">
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="glass-panel" style="text-align:center;padding:3rem;">
+        <i class="fa-solid fa-bell" style="font-size:3rem;color:#334155;margin-bottom:1rem;display:block;"></i>
+        <p style="color:#94a3b8;">No notifications yet.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ── INTERVIEWS ────────────────────────────────────── -->
+    <div id="section_interviews" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">Interview Schedule</h2>
+      <div class="glass-panel">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Round</th>
+                <th>Type</th>
+                <th>Date & Time</th>
+                <th>Venue</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for intv in interview_data %}
+              <tr>
+                <td style="font-weight:600;">{{ intv.job_title }}</td>
+                <td style="text-align:center;">{{ intv.round_number }}</td>
+                <td><span class="badge-warning" style="background:rgba(167,139,250,.1);color:#a78bfa;">{{
+                    intv.round_type
+                    }}</span></td>
+                <td style="color:#cbd5e1;">{{ intv.scheduled_at }}</td>
+                <td>
+                {% if 'http' in intv.venue %}
+                  <a href="{{ intv.venue }}" target="_blank" style="color:var(--accent-color);text-decoration:underline;">Launch Link</a>
+                {% else %}
+                  {{ intv.venue }}
+                {% endif %}
+              </td>
+                <td style="color:#94a3b8;font-size:.85rem;">{{ intv.remarks or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" style="color:#94a3b8;text-align:center;">No interviews scheduled yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI CAREER MENTOR ──────────────────────────────── -->
+    <div id="section_ai_mentor" style="display:none;">
+      <div style="margin-bottom:2rem;">
+        <h2 style="margin-bottom:.5rem;">🤖 AI Career Mentor</h2>
+        <p style="color:#94a3b8;">Personalized insights and placement prediction powered by machine learning.</p>
+      </div>
+
+      <div class="card-grid" style="grid-template-columns:1fr;max-width:600px;margin-bottom:1.5rem;">
+        <!-- Prediction Card -->
+        <div class="glass-panel" style="padding:2rem;text-align:center;">
+          <h3 style="margin-bottom:1.5rem;">Placement Probability</h3>
+          {% if placement_prob is not none %}
+          <div style="margin:0 auto;width:120px;height:120px;margin-bottom:1.5rem;">
+            <div id="prob-gauge-large"
+              style="width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#f8fafc;"
+              data-prob="{{ placement_prob }}">
+              {{ placement_prob }}%
+            </div>
+          </div>
+          <p id="prob-text-large" style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;"></p>
+          <p style="color:#94a3b8;font-size:.9rem;line-height:1.6;">Our ML model analyzes your academic performance and
+            skills compared to millions of historical data points to predict your success chances.</p>
+          {% else %}
+          <div style="padding:2rem;color:#64748b;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem;margin-bottom:1rem;"></i>
+            <p>Insufficient data for a prediction. Complete your profile to get insights.</p>
+            <button onclick="showSection('profile',null)" class="btn btn-outline" style="margin-top:1rem;">Update
+              Profile</button>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Resume Tips -->
+      <div class="glass-panel" style="margin-top:1.5rem;padding:2rem;">
+        <h3 style="margin-bottom:1rem;"><i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i>&nbsp; Smart Resume
+          Tips</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;">
+          <div
+            style="padding:1.25rem;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:12px;">
+            <p style="font-weight:600;margin-bottom:.5rem;">High Impact Skills</p>
+            <p style="color:#94a3b8;font-size:.85rem;">Based on current trends, skills like **React**, **AWS**, and
+              **Python** are in high demand for entry-level roles.</p>
+          </div>
+          <div
+            style="padding:1.25rem;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:12px;">
+            <p style="font-weight:600;margin-bottom:.5rem;">Action Verbs</p>
+            <p style="color:#94a3b8;font-size:.85rem;">Use strong action verbs like **Implemented**, **Optimized**, and
+              **Led** to describe your projects.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ────────────────────────────────────── -->
+    <div id="section_settings" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">Account Settings</h2>
+      <div class="glass-panel" style="max-width:600px;">
+        <div style="padding:1.5rem;border-bottom:1px solid var(--glass-border);">
+          <h4 style="margin-bottom:1rem;">Email Notifications</h4>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <p style="font-weight:500;">Job Alerts</p>
+              <p style="color:#94a3b8;font-size:.85rem;">Get notified when new jobs matching your profile are posted.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked>
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+        <div style="padding:1.5rem;border-bottom:1px solid var(--glass-border);">
+          <h4 style="margin-bottom:1rem;">Security</h4>
+          <button class="btn btn-outline" onclick="window.location.href='/forgot_password'">
+            <i class="fa-solid fa-key"></i>&nbsp; Change Password
+          </button>
+        </div>
+        <div style="padding:1.5rem;">
+          <h4 style="color:#ef4444;margin-bottom:1rem;">Danger Zone</h4>
+          <p style="color:#94a3b8;font-size:.85rem;margin-bottom:1rem;">Once you delete your account, there is no going
+            back. Please be certain.</p>
+          <button class="btn btn-outline" style="color:#ef4444;border-color:rgba(239,68,68,.3);"
+            onclick="alert('Please contact admin to delete your account.')">
+            Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+  </div><!-- /main-content -->
+</div><!-- /dashboard-container -->
+
+<!-- ── Apply Confirmation Modal ─────────────────────── -->
+<div id="apply-modal"
+  style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);">
+  <div
+    style="background:#1e293b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:2rem;max-width:520px;width:90%;box-shadow:0 25px 50px rgba(0,0,0,.5);animation:modalIn .25s ease;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;">
+      <div>
+        <h3 style="color:#f8fafc;font-size:1.25rem;margin-bottom:.3rem;">Confirm Application</h3>
+        <p style="color:#64748b;font-size:.85rem;">Please review the details before submitting.</p>
+      </div>
+      <button onclick="closeApplyModal()"
+        style="background:none;border:none;cursor:pointer;color:#64748b;font-size:1.2rem;padding:.25rem;line-height:1;"><i
+          class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div
+      style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:1.25rem;margin-bottom:1.5rem;">
+      <p
+        style="font-size:.78rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem;">
+        Applying for</p>
+      <h4 id="modal-job-title" style="color:var(--accent-color);font-size:1.1rem;margin-bottom:.3rem;"></h4>
+      <p id="modal-job-company" style="color:#94a3b8;font-size:.9rem;"></p>
+      <div id="modal-job-meta" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;"></div>
+    </div>
+    <div
+      style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.85rem 1rem;margin-bottom:1.5rem;display:flex;gap:.75rem;align-items:flex-start;">
+      <i class="fa-solid fa-circle-info" style="color:#f59e0b;flex-shrink:0;margin-top:.1rem;"></i>
+      <p style="color:#fbbf24;font-size:.83rem;line-height:1.5;">Once submitted, your application will be sent to the
+        company. You can withdraw it later from <strong>My Applications</strong> if needed.</p>
+    </div>
+    <div style="display:flex;gap:.75rem;">
+      <button onclick="closeApplyModal()" class="btn btn-outline" style="flex:1;">Cancel</button>
+      <form id="apply-modal-form" method="POST" style="flex:1;margin:0;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          <i class="fa-solid fa-paper-plane"></i>&nbsp; Confirm &amp; Apply
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<style>
+  .notif-card {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: transparent;
+  }
+  .notif-card.unread {
+    background: rgba(59, 130, 246, 0.06);
+  }
+  .notif-card .notif-msg {
+    color: #94a3b8;
+  }
+  .notif-card.unread .notif-msg {
+    color: #f8fafc;
+  }
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+      transform: scale(.95) translateY(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+</style>
+
+<!-- Job data embedded for JS filters -->
+<script id="all-jobs-data" type="application/json">{{ jobs | tojson | safe }}</script>
+<script id="applied-ids-data" type="application/json">{{ applications | map(attribute='job_id') | list | tojson | safe }}</script>
+<script id="saved-ids-data" type="application/json">{{ saved_job_ids | tojson | safe }}</script>
+
+<script>
+  const ALL_JOBS = JSON.parse(document.getElementById('all-jobs-data').textContent || '[]');
+  const APPLIED_IDS = JSON.parse(document.getElementById('applied-ids-data').textContent || '[]');
+  let SAVED_IDS = JSON.parse(document.getElementById('saved-ids-data').textContent || '[]');
+
+  // ── Feature: Populate Company filter dropdown ──────
+  (function populateCompanyFilter() {
+    const select = document.getElementById('filter-company');
+    const companies = [...new Set(ALL_JOBS.map(j => j.company_name))].sort();
+    companies.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      select.appendChild(opt);
+    });
+  })();
+
+  // ── Feature: Parse a numeric LPA value from salary_range text ──
+  function parsePackage(salaryRange) {
+    if (!salaryRange) return 0;
+    const nums = (salaryRange.match(/[\d.]+/g) || []).map(parseFloat);
+    if (!nums.length) return 0;
+    const values = nums.map(v => v >= 1000 ? v / 100000 : v);
+    return Math.max(...values);
+  }
+
+  function showSection(id, el) {
+    document.querySelectorAll('.main-content > div').forEach(d => d.style.display = 'none');
+    document.getElementById('section_' + id).style.display = 'block';
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (id === 'jobs') renderJobs(ALL_JOBS);
+  }
+
+  // ── Feature 3: Advanced Job Filters ─────────────────
+  function applyFilters() {
+    const q = (document.getElementById('filter-q').value || '').toLowerCase();
+    const company = (document.getElementById('filter-company').value || '').toLowerCase();
+    const branch = (document.getElementById('filter-branch').value || '').toLowerCase();
+    const type = (document.getElementById('filter-type').value || '').toLowerCase();
+    const cgpa = parseFloat(document.getElementById('filter-cgpa').value) || 0;
+    const pkg = parseFloat(document.getElementById('filter-package').value) || 0;
+    const savedOnly = document.getElementById('filter-saved').checked;
+    const filtered = ALL_JOBS.filter(j => {
+      const matchQ = !q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q) || (j.skills_required || '').toLowerCase().includes(q);
+      const matchCompany = !company || j.company_name.toLowerCase() === company;
+      const matchB = !branch || (j.branch_allowed || 'all').toLowerCase().includes(branch) || j.branch_allowed === 'All';
+      const matchT = !type || (j.job_type || '').toLowerCase().includes(type);
+      const matchC = !cgpa || (j.min_cgpa || 0) <= cgpa;
+      const matchP = !pkg || parsePackage(j.salary_range) >= pkg;
+      const matchSaved = !savedOnly || SAVED_IDS.includes(j.id);
+      return matchQ && matchCompany && matchB && matchT && matchC && matchP && matchSaved;
+    });
+    renderJobs(filtered);
+  }
+
+  function clearFilters() {
+    ['filter-q', 'filter-company', 'filter-branch', 'filter-type', 'filter-cgpa', 'filter-package'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.tagName === 'SELECT' ? el.selectedIndex = 0 : (el.value = '');
+    });
+    document.getElementById('filter-saved').checked = false;
+    renderJobs(ALL_JOBS);
+  }
+
+  function renderJobs(jobs) {
+    const container = document.getElementById('jobs-container');
+    const empty = document.getElementById('jobs-empty');
+    // Sort
+    const sortEl = document.getElementById('sort-jobs');
+    const sort = sortEl ? sortEl.value : 'newest';
+    let sorted = [...jobs];
+    if (sort === 'cgpa') sorted.sort((a, b) => (a.min_cgpa || 0) - (b.min_cgpa || 0));
+    else if (sort === 'package') sorted.sort((a, b) => parsePackage(b.salary_range) - parsePackage(a.salary_range));
+    const countLabel = document.getElementById('job-count-label');
+    if (countLabel) countLabel.textContent = sorted.length + ' job' + (sorted.length !== 1 ? 's' : '');
+    if (!sorted.length) { container.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    container.innerHTML = sorted.map(j => {
+      const applied = APPLIED_IDS.includes(j.id);
+      const saved = SAVED_IDS.includes(j.id);
+      const deadline = j.deadline ? new Date(j.deadline) : null;
+      const now = new Date();
+      const isUrgent = deadline && (deadline - now) < 3 * 24 * 60 * 60 * 1000 && (deadline - now) > 0;
+      const borderColor = isUrgent ? 'rgba(239,68,68,.35)' : 'rgba(255,255,255,.1)';
+      const savedStyle = saved
+        ? 'background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24;'
+        : 'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#475569;';
+      const titleData = encodeURIComponent(j.title || '');
+      const companyData = encodeURIComponent(j.company_name || '');
+      const salaryData = encodeURIComponent(j.salary_range || '');
+      const branchData = encodeURIComponent(j.branch_allowed || 'All');
+      const applyBtn = applied
+        ? `<button class="btn btn-outline" disabled style="padding:.5rem 1.2rem;font-size:.85rem;color:var(--success);border-color:rgba(16,185,129,.35);cursor:default;"><i class="fa-solid fa-circle-check"></i>&nbsp; Applied</button>`
+        : `<button onclick="openApplyModal(${j.id},'${titleData}','${companyData}',${j.min_cgpa || 0},'${salaryData}','${branchData}')" class="btn btn-primary" style="padding:.5rem 1.4rem;font-size:.85rem;"><i class="fa-solid fa-paper-plane"></i>&nbsp; Apply</button>`;
+      return `<div style="padding:1.5rem;border:1px solid ${borderColor};border-radius:12px;background:rgba(0,0,0,.12);transition:border-color .2s,transform .15s,box-shadow .15s;"
+                   onmouseover="this.style.borderColor='rgba(59,130,246,.5)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.3)'"
+                   onmouseout="this.style.borderColor='${borderColor}';this.style.transform='';this.style.boxShadow=''">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.85rem;">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.3rem;">
+              <h4 style="color:var(--accent-color);font-size:1.05rem;margin:0;">${escHtml(j.title)}</h4>
+              ${isUrgent ? '<span style="background:rgba(239,68,68,.15);color:#ef4444;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;border:1px solid rgba(239,68,68,.3);">&#9200; Closing Soon</span>' : ''}
+              <span style="background:rgba(255,255,255,.05);color:#94a3b8;font-size:.72rem;padding:.15rem .5rem;border-radius:4px;">${escHtml(j.job_type)}</span>
+            </div>
+            <p style="color:#94a3b8;font-size:.88rem;margin:0;"><i class="fa-solid fa-building" style="color:#60a5fa"></i>&nbsp; ${escHtml(j.company_name)}</p>
+          </div>
+          <button onclick="toggleSaveJob(${j.id}, this)" title="${saved ? 'Unsave' : 'Save job'}"
+            style="${savedStyle}cursor:pointer;font-size:.9rem;border-radius:6px;padding:.4rem .55rem;transition:all .2s;">
+            <i class="fa-solid fa-star"></i>
+          </button>
+        </div>
+        <p style="color:#94a3b8;font-size:.85rem;line-height:1.6;margin-bottom:.85rem;border-left:2px solid rgba(59,130,246,.3);padding-left:.75rem;">${escHtml((j.description || '').substring(0, 150))}${(j.description || '').length > 150 ? '&hellip;' : ''}</p>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap;font-size:.78rem;margin-bottom:.9rem;">
+          <span style="background:rgba(59,130,246,.1);color:#60a5fa;padding:.2rem .55rem;border-radius:4px;"><i class="fa-solid fa-graduation-cap"></i> Min CGPA: ${j.min_cgpa || 0}</span>
+          ${j.branch_allowed && j.branch_allowed !== 'All'
+          ? `<span style="background:rgba(167,139,250,.08);color:#a78bfa;padding:.2rem .55rem;border-radius:4px;"><i class="fa-solid fa-code-branch"></i> ${escHtml(j.branch_allowed)}</span>`
+          : '<span style="background:rgba(255,255,255,.05);color:#94a3b8;padding:.2rem .55rem;border-radius:4px;">All Branches</span>'}
+          ${j.salary_range ? `<span style="background:rgba(16,185,129,.1);color:#34d399;padding:.2rem .55rem;border-radius:4px;"><i class="fa-solid fa-coins"></i> ${escHtml(j.salary_range)}</span>` : ''}
+          ${j.skills_required ? `<span style="background:rgba(255,255,255,.05);color:#94a3b8;padding:.2rem .55rem;border-radius:4px;"><i class="fa-solid fa-wrench"></i> ${escHtml(j.skills_required)}</span>` : ''}
+          ${j.deadline ? `<span style="background:${isUrgent ? 'rgba(239,68,68,.08)' : 'rgba(255,255,255,.04)'};color:${isUrgent ? '#ef4444' : '#64748b'};padding:.2rem .55rem;border-radius:4px;"><i class="fa-regular fa-clock"></i> Deadline: ${j.deadline}</span>` : ''}
+        </div>
+        <div style="display:flex;justify-content:flex-end;border-top:1px solid rgba(255,255,255,.06);padding-top:.75rem;">
+          ${applyBtn}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Safe HTML escape helper
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+
+  // ── Apply Modal ───────────────────────────────────────
+  function openApplyModal(jobId, title, company, cgpa, salary, branch) {
+    document.getElementById('modal-job-title').textContent = decodeURIComponent(title);
+    document.getElementById('modal-job-company').innerHTML = '<i class="fa-solid fa-building" style="color:#60a5fa"></i>&nbsp; ' + decodeURIComponent(company);
+    salary = decodeURIComponent(salary || '');
+    branch = decodeURIComponent(branch || 'All');
+    const meta = document.getElementById('modal-job-meta');
+    meta.innerHTML = [
+      `<span style="background:rgba(59,130,246,.1);color:#60a5fa;padding:.2rem .55rem;border-radius:4px;font-size:.78rem;"><i class="fa-solid fa-graduation-cap"></i> Min CGPA: ${cgpa}</span>`,
+      salary ? `<span style="background:rgba(16,185,129,.1);color:#34d399;padding:.2rem .55rem;border-radius:4px;font-size:.78rem;"><i class="fa-solid fa-coins"></i> ${salary}</span>` : '',
+      `<span style="background:rgba(167,139,250,.08);color:#a78bfa;padding:.2rem .55rem;border-radius:4px;font-size:.78rem;"><i class="fa-solid fa-code-branch"></i> ${branch}</span>`
+    ].join('');
+    document.getElementById('apply-modal-form').action = '/student/apply/' + jobId;
+    const modal = document.getElementById('apply-modal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeApplyModal() {
+    document.getElementById('apply-modal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  // Close modal on backdrop click
+  document.getElementById('apply-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeApplyModal();
+  });
+
+  // ── Feature 5: Status History Toggle ─────────────────
+  async function toggleHistory(appId, btn) {
+    const box = document.getElementById('history-' + appId);
+    if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+    box.innerHTML = '<p style="color:#64748b;font-size:.85rem;padding:.5rem 0;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching history…</p>';
+    box.style.display = 'block';
+    try {
+      const res = await fetch(`/api/application/${appId}/history`);
+      const data = await res.json();
+      if (!data.length) { box.innerHTML = '<p style="color:#64748b;font-size:.85rem;">No history records found.</p>'; return; }
+      box.innerHTML = `<h5 style="color:#f8fafc;margin-bottom:1rem;font-size:.9rem;"><i class="fa-solid fa-timeline"></i> Application Journey</h5>` +
+        `<div style="border-left:2px solid var(--glass-border);padding-left:1.5rem;margin-left:.75rem;display:grid;gap:1.5rem;">` +
+        data.map(h => `<div style="position:relative;">
+          <div style="width:12px;height:12px;background:var(--accent-color);border:3px solid #1e293b;border-radius:50%;position:absolute;left:-1.92rem;top:.25rem;box-shadow:0 0 0 2px var(--glass-border);"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.2rem;">
+            <p style="color:#f8fafc;font-weight:600;font-size:.9rem;">${h.status}</p>
+            <span style="color:#64748b;font-size:.72rem;">${h.changed_at.slice(0, 16).replace('T', ' ')}</span>
+          </div>
+          <p style="color:#94a3b8;font-size:.82rem;">${h.notes || 'Status updated'}</p>
+          ${h.changed_by_name ? `<p style="color:#64748b;font-size:.75rem;margin-top:.2rem;">By ${h.changed_by_name}</p>` : ''}
+        </div>`).join('') + `</div>`;
+    } catch (e) {
+      box.innerHTML = '<p style="color:var(--danger);font-size:.85rem;">Failed to load history.</p>';
+    }
+  }
+
+  function filterApplications(type, btn) {
+    const cards = document.querySelectorAll('.application-card');
+    const btns = btn.parentNode.querySelectorAll('button');
+    btns.forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline'); });
+    btn.classList.add('btn-primary');
+    btn.classList.remove('btn-outline');
+
+    cards.forEach(card => {
+      const status = card.getAttribute('data-status');
+      if (type === 'active') {
+        if (status === 'Withdrawn' || status === 'Rejected') card.style.display = 'none';
+        else card.style.display = 'block';
+      } else {
+        card.style.display = 'block';
+      }
+    });
+  }
+
+  // ── Feature 1: Resume Drop Zone ───────────────────────
+  function showFileName(input) {
+    if (input.files.length) {
+      document.getElementById('drop-text').textContent = '📄 ' + input.files[0].name;
+      document.getElementById('upload-btn').disabled = false;
+    }
+  }
+  function handleDrop(e) {
+    e.preventDefault();
+    const dt = e.dataTransfer;
+    const fi = document.getElementById('resume-file');
+    fi.files = dt.files;
+    showFileName(fi);
+    document.getElementById('drop-zone').style.borderColor = 'rgba(59,130,246,.35)';
+  }
+
+  // Initialize jobs on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash;
+    if (hash === '#jobs') showSection('jobs', document.querySelector('[onclick*="jobs"]'));
+    else if (hash === '#applications') {
+      showSection('applications', document.querySelector('[onclick*="applications"]'));
+      filterApplications('all', document.querySelector('[onclick*="filterApplications(\'all\'"]'));
+    }
+    else {
+      renderJobs(ALL_JOBS);
+      // Default to active applications view
+      filterApplications('active', document.querySelector('[onclick*="filterApplications(\'active\'"]'));
+    }
+  });
+
+  // Initialize dynamic dashboard elements
+  (function initializeDashboard() {
+    const compEl = document.getElementById('profile-completion-label');
+    const pc = compEl ? parseInt(compEl.dataset.completion || '0', 10) : 0;
+
+    // Update Timeline Line Progress
+    document.querySelectorAll('.timeline-line-fill').forEach(el => {
+      el.style.width = (el.dataset.progress || 0) + '%';
+    });
+
+  // Update all profile completion bars and labels
+  const allBars = document.querySelectorAll('.profile-pct-bar, #profile-completion-bar');
+  allBars.forEach(bar => {
+    bar.style.width = pc + '%';
+    if (pc >= 80) { bar.style.background = 'var(--success)'; }
+    else if (pc >= 40) { bar.style.background = 'var(--warning)'; }
+    else { bar.style.background = 'var(--danger)'; }
+  });
+
+  document.querySelectorAll('.profile-pct-label, #profile-completion-label').forEach(label => {
+    if (pc >= 80) label.style.color = 'var(--success)';
+    else if (pc >= 40) label.style.color = 'var(--warning)';
+    else label.style.color = 'var(--danger)';
+  });
+
+  // Update Prediction Gauge if it exists
+  const chip = document.getElementById('prediction-chip');
+  if (chip) {
+    const prob = parseFloat(chip.dataset.prob);
+    const gauge = document.getElementById('prob-gauge');
+    const text = document.getElementById('prob-text');
+
+    let color = '#ef4444'; // default danger
+    let status = 'Needs Improvement';
+    if (prob >= 70) { color = '#10b981'; status = 'Highly Likely'; }
+    else if (prob >= 45) { color = '#f59e0b'; status = 'Likely'; }
+
+    if (gauge) {
+      gauge.style.background = `conic-gradient(${color} ${prob * 3.6}deg, rgba(255,255,255,.08) 0deg)`;
+    }
+    const gaugeLarge = document.getElementById('prob-gauge-large');
+    const textLarge = document.getElementById('prob-text-large');
+    if (gaugeLarge) {
+      gaugeLarge.style.background = `conic-gradient(${color} ${prob * 3.6}deg, rgba(255,255,255,.08) 0deg)`;
+    }
+    if (textLarge) {
+      textLarge.style.color = color;
+      textLarge.textContent = status;
+    }
+    if (text) {
+      text.style.color = color;
+      text.textContent = status;
+    }
+  }
+
+  // Update Timeline Text Colors
+  document.querySelectorAll('.timeline-text').forEach(el => {
+    if (el.dataset.active === 'true') {
+      el.style.color = '#cbd5e1';
+    } else {
+      el.style.color = '#475569';
+    }
+  });
+
+  // Ensure sections switch correctly on link click
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.addEventListener('click', function (e) {
+      if (this.getAttribute('href') === '#') e.preventDefault();
+    });
+  });
+  })();
+</script>
+
+<style>
+  /* Switch Toggle CSS */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: rgba(255, 255, 255, .1);
+    transition: .4s;
+    border: 1px solid var(--glass-border);
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+  }
+
+  input:checked+.slider {
+    background-color: var(--accent-color);
+  }
+
+  input:checked+.slider:before {
+    transform: translateX(20px);
+  }
+
+  .slider.round {
+    border-radius: 34px;
+  }
+
+  .slider.round:before {
+    border-radius: 50%;
+  }
+</style>
+{% endblock %}

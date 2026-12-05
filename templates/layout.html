@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nexus Placement Portal – A modern platform connecting students with top recruiters through a seamless campus placement process.">
+    <title>{% block title %}Nexus Placement Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <nav>
+        <a href="{{ url_for('index') }}" class="logo">
+            <i class="fa-solid fa-graduation-cap"></i> Nexus Placement
+        </a>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                <!-- Dashboard link based on role -->
+                {% if session.get('role') == 'student' %}
+                    <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+                {% elif session.get('role') == 'company' %}
+                    <a href="{{ url_for('company_dashboard') }}">Dashboard</a>
+                {% elif session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                {% endif %}
+
+                <!-- Notification Bell -->
+                {% if session.get('role') != 'admin' %}
+                <a href="#" id="notif-bell" style="position:relative; color:#94a3b8; margin-left:1rem;" title="Notifications">
+                    <i class="fa-solid fa-bell fa-lg"></i>
+                    {% if notif_count > 0 %}
+                    <span style="position:absolute;top:-6px;right:-8px;background:var(--danger);color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .4rem;border-radius:9999px;line-height:1.2;">{{ notif_count }}</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+
+                <span style="color:#334155; margin-left:1rem;">|</span>
+                <span style="color:#f8fafc; font-weight:600; margin-left:1rem; font-size:.95rem;">
+                    <i class="fa-solid fa-circle-user" style="color:#94a3b8;margin-right:.4rem;"></i>{{ session.get('name') }}
+                </span>
+                <span style="color:#64748b;font-size:.8rem;background:rgba(255,255,255,.07);padding:.2rem .6rem;border-radius:6px;margin-left:.4rem;">
+                    {{ session.get('role')|capitalize }}
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline" style="margin-left:1rem;padding:.5rem 1rem;font-size:.9rem;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up Free</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {% if category == 'success' %}<i class="fa-solid fa-check-circle"></i>
+                        {% elif category == 'error' %}<i class="fa-solid fa-xmark-circle"></i>
+                        {% elif category == 'warning' %}<i class="fa-solid fa-triangle-exclamation"></i>
+                        {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

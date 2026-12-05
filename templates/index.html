@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 4rem 5%; text-align: center; position: relative; overflow: hidden;">
+    
+    <!-- Abstract BG Elements -->
+    <div style="position: absolute; top: -10%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, rgba(15,23,42,0) 70%); border-radius: 50%; z-index: 0; pointer-events: none;"></div>
+    <div style="position: absolute; bottom: -20%; right: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, rgba(15,23,42,0) 70%); border-radius: 50%; z-index: 0; pointer-events: none;"></div>
+
+    <div style="max-width: 800px; z-index: 1;">
+        <h1 style="font-size: 4rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1.1; background: linear-gradient(to right, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Next-Gen Placement Management
+        </h1>
+        <p style="font-size: 1.25rem; color: #94a3b8; margin-bottom: 3rem; line-height: 1.6;">
+            Bridging the gap between top talent and leading companies. A unified platform for students, recruiters, and administrators to streamline the entire recruitment lifecycle.
+        </p>
+        
+        <div style="display: flex; gap: 1.5rem; justify-content: center;">
+            <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                Get Started Now <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                Company Login
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card-grid" style="padding: 4rem 5%; background: rgba(0,0,0,0.2);">
+    <div class="glass-panel" style="text-align: center;">
+        <div style="font-size: 2.5rem; color: var(--accent-color); margin-bottom: 1rem;">
+            <i class="fa-solid fa-user-graduate"></i>
+        </div>
+        <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">For Students</h3>
+        <p style="color: #94a3b8;">Build your digital resume, apply to top tier companies instantly, and track your application status in real-time.</p>
+    </div>
+    
+    <div class="glass-panel" style="text-align: center;">
+        <div style="font-size: 2.5rem; color: #10b981; margin-bottom: 1rem;">
+            <i class="fa-solid fa-building"></i>
+        </div>
+        <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">For Companies</h3>
+        <p style="color: #94a3b8;">Post job openings, filter candidates by specific criteria, and seamlessly schedule interview rounds.</p>
+    </div>
+    
+    <div class="glass-panel" style="text-align: center;">
+        <div style="font-size: 2.5rem; color: #f59e0b; margin-bottom: 1rem;">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">For Administrators</h3>
+        <p style="color: #94a3b8;">Get a bird's eye view of the placement drive. Manage users, verify authenticities, and generate insightful analytics.</p>
+    </div>
+</div>
+{% endblock %}

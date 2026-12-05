@@ -1,0 +1,437 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <div class="sidebar glass-panel" style="padding:1.5rem 1rem;">
+    <h3 style="padding-left:1rem;margin-bottom:1.5rem;font-size:0.8rem;color:#64748b;text-transform:uppercase;letter-spacing:.1em;">Admin Control</h3>
+    <ul>
+      <li><a href="#" class="active" onclick="showSection('overview',this)"><i class="fa-solid fa-gauge-high"></i> Overview</a></li>
+      <li><a href="#" onclick="showSection('students',this)"><i class="fa-solid fa-users"></i> Manage Students</a></li>
+      <li><a href="#" onclick="showSection('companies',this)"><i class="fa-solid fa-building-circle-check"></i> Manage Companies</a></li>
+      <li><a href="#" onclick="showSection('drives',this)"><i class="fa-solid fa-calendar-check"></i> Placement Drives</a></li>
+      <li><a href="#" onclick="showSection('interviews',this)"><i class="fa-solid fa-comments"></i> All Applications</a></li>
+      <li><a href="#" onclick="showSection('reports',this)"><i class="fa-solid fa-chart-line"></i> Reports & Analytics</a></li>
+      <li><a href="#" onclick="showSection('notify',this)"><i class="fa-solid fa-bell"></i> Broadcast</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+
+    <!-- ── OVERVIEW ─────────────────────────────────────── -->
+    <div id="section_overview">
+      <h2 style="margin-bottom:1.5rem;">Administrator Dashboard</h2>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));">
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--accent-color);background:rgba(59,130,246,.1);"><i class="fa-solid fa-user-group"></i></div>
+          <div class="info"><h3>{{ students_count }}</h3><p>Total Students</p></div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--warning);background:rgba(245,158,11,.1);"><i class="fa-solid fa-building"></i></div>
+          <div class="info"><h3>{{ companies_count }}</h3><p>Registered Companies</p></div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--success);background:rgba(16,185,129,.1);"><i class="fa-solid fa-briefcase"></i></div>
+          <div class="info"><h3>{{ placements_count }}</h3><p>Students Placed</p></div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:#a78bfa;background:rgba(167,139,250,.1);"><i class="fa-solid fa-list-check"></i></div>
+          <div class="info"><h3>{{ jobs_count }}</h3><p>Total Job Posts</p></div>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="margin-top:2rem;">
+        <h3 style="margin-bottom:1rem;">Recent Applications</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Student</th><th>Role</th><th>Company</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for app in recent_apps %}
+              <tr>
+                <td style="font-weight:500;">{{ app.student_name }}</td>
+                <td>{{ app.job_title }}</td>
+                <td>{{ app.company_name }}</td>
+                <td>
+                  {% if app.status=='Selected' %}<span class="badge-success">Selected</span>
+                  {% elif app.status=='Rejected' %}<span class="badge-danger">Rejected</span>
+                  {% elif app.status=='Shortlisted' %}<span class="badge-warning">Shortlisted</span>
+                  {% else %}<span class="badge-muted">{{ app.status }}</span>{% endif %}
+                </td>
+                <td style="color:#94a3b8;font-size:.85rem;">{{ (app.applied_at or '')[:10] }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" style="color:#94a3b8;text-align:center;">No applications yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STUDENTS ─────────────────────────────────────── -->
+    <div id="section_students" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">Manage Students ({{ students_count }})</h2>
+      <div class="glass-panel">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Branch</th><th>CGPA</th><th>Applications</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for s in students %}
+              <tr>
+                <td style="font-weight:500;">{{ s.name }}</td>
+                <td style="color:#94a3b8;font-size:.9rem;">{{ s.email }}</td>
+                <td>{{ s.branch or '—' }}</td>
+                <td>{{ s.cgpa or '—' }}</td>
+                <td style="text-align:center;">{{ s.app_count }}</td>
+                <td>
+                  <form action="{{ url_for('delete_user', user_id=s.id) }}" method="POST" onsubmit="return confirm('Remove student?')">
+                    <button class="btn-icon-danger" title="Remove"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="color:#94a3b8;text-align:center;">No students registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPANIES ────────────────────────────────────── -->
+    <div id="section_companies" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">Manage Companies ({{ companies_count }})</h2>
+      <div class="glass-panel">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Company</th><th>Contact</th><th>Industry</th><th>Jobs</th><th>Verified</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for c in companies %}
+              <tr>
+                <td style="font-weight:500;">{{ c.company_name }}</td>
+                <td style="color:#94a3b8;font-size:.9rem;">{{ c.email }}</td>
+                <td>{{ c.industry or '—' }}</td>
+                <td style="text-align:center;">{{ c.job_count }}</td>
+                <td>
+                  {% if c.verified %}<span class="badge-success">Verified</span>
+                  {% else %}<span class="badge-warning">Pending</span>{% endif %}
+                </td>
+                <td style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                  {% if not c.verified %}
+                  <form action="{{ url_for('verify_company', user_id=c.id) }}" method="POST">
+                    <button class="btn btn-primary" style="padding:.3rem .8rem;font-size:.8rem;">Verify</button>
+                  </form>
+                  {% else %}
+                  <form action="{{ url_for('unverify_company', user_id=c.id) }}" method="POST" onsubmit="return confirm('Revoke verification?')">
+                    <button class="btn btn-outline" style="padding:.3rem .8rem;font-size:.8rem;color:var(--warning);border-color:rgba(245,158,11,.4);">Revoke</button>
+                  </form>
+                  {% endif %}
+                  <form action="{{ url_for('delete_user', user_id=c.id) }}" method="POST" onsubmit="return confirm('Remove company?')">
+                    <button class="btn-icon-danger" title="Remove"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="color:#94a3b8;text-align:center;">No companies registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLACEMENT DRIVES ─────────────────────────────── -->
+    <div id="section_drives" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <h2>Placement Drives</h2>
+        <button class="btn btn-primary" onclick="toggleDriveForm()"><i class="fa-solid fa-plus"></i> New Drive</button>
+      </div>
+
+      <div class="glass-panel" id="drive_form_panel" style="display:none;margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1.5rem;">Create New Drive</h3>
+        <form action="{{ url_for('create_drive') }}" method="POST">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group"><label>Drive Title</label><input type="text" name="title" class="form-control" required></div>
+            <div class="form-group"><label>Date</label><input type="date" name="date" class="form-control" required></div>
+            <div class="form-group"><label>Venue / Link</label><input type="text" name="venue" class="form-control" required></div>
+            <div class="form-group"><label>Min CGPA</label><input type="number" step=".1" name="min_cgpa" class="form-control" value="0"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Eligible Branches (comma-separated or "All")</label><input type="text" name="eligible_branches" class="form-control" value="All"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Description</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create & Notify Students</button>
+        </form>
+      </div>
+
+      <div class="glass-panel">
+        {% if drives %}
+        <div style="display:grid;gap:1rem;">
+          {% for d in drives %}
+          <div style="padding:1.5rem;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,.1);display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <h4 style="color:var(--accent-color);font-size:1.15rem;margin-bottom:.3rem;">{{ d.title }}</h4>
+              <p style="color:#94a3b8;font-size:.9rem;">📅 {{ d.date }} &nbsp;|&nbsp; 📍 {{ d.venue }}</p>
+              <p style="color:#cbd5e1;font-size:.9rem;margin-top:.5rem;">{{ d.description }}</p>
+              <p style="color:#64748b;font-size:.8rem;margin-top:.5rem;">Min CGPA: {{ d.min_cgpa }} | Branches: {{ d.eligible_branches }}</p>
+            </div>
+            <form action="{{ url_for('delete_drive', drive_id=d.id) }}" method="POST" onsubmit="return confirm('Delete drive?')" style="margin-left:1rem;">
+              <button class="btn-icon-danger"><i class="fa-solid fa-trash"></i></button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:#94a3b8;">No drives created yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ── ALL APPLICATIONS ─────────────────────────────── -->
+    <div id="section_interviews" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">All Applications & Interviews</h2>
+      <div class="glass-panel">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Student</th><th>Company</th><th>Role</th><th>Status</th><th>Interview Date</th><th>Result</th></tr></thead>
+            <tbody>
+              {% for app in recent_apps %}
+              <tr>
+                <td style="font-weight:500;">{{ app.student_name }}</td>
+                <td>{{ app.company_name }}</td>
+                <td>{{ app.job_title }}</td>
+                <td>
+                  {% if app.status=='Selected' %}<span class="badge-success">Selected</span>
+                  {% elif app.status=='Rejected' %}<span class="badge-danger">Rejected</span>
+                  {% elif app.status=='Shortlisted' %}<span class="badge-warning">Shortlisted</span>
+                  {% elif app.status=='Interview Scheduled' %}<span style="color:#a78bfa;font-weight:600;">Interview Scheduled</span>
+                  {% else %}<span class="badge-muted">{{ app.status }}</span>{% endif %}
+                </td>
+                <td style="color:#94a3b8;">{{ app.interview_date or '—' }}</td>
+                <td style="color:#94a3b8;">{{ app.interview_result or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="color:#94a3b8;text-align:center;">No applications yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS & ANALYTICS ──────────────────────── -->
+    <div id="section_reports" style="display:none;">
+      <!-- Feature 10: Export Buttons -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;">
+        <h2>Reports &amp; Analytics</h2>
+        <div style="display:flex;gap:.75rem;">
+          {% if pdf_available %}
+          <a href="{{ url_for('export_pdf') }}" class="btn btn-outline" style="padding:.5rem 1.1rem;color:#ef4444;border-color:rgba(239,68,68,.4);">
+            <i class="fa-solid fa-file-pdf"></i>&nbsp; Export PDF
+          </a>
+          {% endif %}
+          {% if excel_available %}
+          <a href="{{ url_for('export_excel') }}" class="btn btn-outline" style="padding:.5rem 1.1rem;color:#10b981;border-color:rgba(16,185,129,.4);">
+            <i class="fa-solid fa-file-excel"></i>&nbsp; Export Excel
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Placement Rate Banner -->
+      <div class="glass-panel" style="margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+        <div style="text-align:center;min-width:100px;">
+          <div style="font-size:2.5rem;font-weight:800;color:var(--success);">{{ placement_rate }}%</div>
+          <div style="color:#94a3b8;font-size:.85rem;">Placement Rate</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;flex:1;text-align:center;">
+          <div style="padding:.75rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--accent-color);">{{ students_count }}</div>
+            <div style="color:#94a3b8;font-size:.8rem;">Students</div>
+          </div>
+          <div style="padding:.75rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--warning);">{{ companies_count }}</div>
+            <div style="color:#94a3b8;font-size:.8rem;">Companies</div>
+          </div>
+          <div style="padding:.75rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--success);">{{ placements_count }}</div>
+            <div style="color:#94a3b8;font-size:.8rem;">Placed</div>
+          </div>
+          <div style="padding:.75rem;border:1px solid var(--glass-border);border-radius:8px;">
+            <div style="font-size:1.5rem;font-weight:700;color:#a78bfa;">{{ jobs_count }}</div>
+            <div style="color:#94a3b8;font-size:.8rem;">Jobs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 8: Charts -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+        <div class="glass-panel">
+          <h3 style="margin-bottom:1rem;">Branch-wise Placements</h3>
+          <canvas id="branchChart" height="250"></canvas>
+        </div>
+        <div class="glass-panel">
+          <h3 style="margin-bottom:1rem;">Company-wise Placements</h3>
+          <canvas id="companyChart" height="250"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BROADCAST ────────────────────────────────────── -->
+    <div id="section_notify" style="display:none;">
+      <h2 style="margin-bottom:1.5rem;">Broadcast Notification</h2>
+
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));">
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--accent-color);background:rgba(59,130,246,.1);"><i class="fa-solid fa-user-group"></i></div>
+          <div class="info"><h3>{{ students_count }}</h3><p>Total Students</p></div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--warning);background:rgba(245,158,11,.1);"><i class="fa-solid fa-building"></i></div>
+          <div class="info"><h3>{{ companies_count }}</h3><p>Registered Companies</p></div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="icon" style="color:var(--success);background:rgba(16,185,129,.1);"><i class="fa-solid fa-bullhorn"></i></div>
+          <div class="info"><h3>{{ students_count + companies_count }}</h3><p>Total Reach</p></div>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="margin-top:2rem;">
+        <h3 style="margin-bottom:1.5rem;">Send Announcement</h3>
+        <form action="{{ url_for('broadcast_notification') }}" method="POST">
+          <div class="form-group">
+            <label>Send To</label>
+            <select name="target" class="form-control">
+              <option value="all">All Users (Students + Companies)</option>
+              <option value="student">Students Only ({{ students_count }} registered)</option>
+              <option value="company">Companies Only ({{ companies_count }} registered)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" class="form-control" rows="4" placeholder="Type your announcement here..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-paper-plane"></i> Send Notification
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /dashboard-container -->
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  function showSection(id, el) {
+    document.querySelectorAll('.main-content > div').forEach(d => d.style.display = 'none');
+    document.getElementById('section_' + id).style.display = 'block';
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (id === 'reports') loadCharts();
+  }
+
+  function toggleDriveForm() {
+    const p = document.getElementById('drive_form_panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  }
+
+  let chartsLoaded = false;
+  function loadCharts() {
+    if (chartsLoaded) return;
+    chartsLoaded = true;
+    fetch('/admin/chart_data')
+      .then(r => r.json())
+      .then(data => {
+        const palette = ['#3b82f6','#10b981','#f59e0b','#ef4444','#a78bfa','#06b6d4','#ec4899'];
+        const gridColor = 'rgba(255,255,255,.06)';
+        const tickColor = '#94a3b8';
+        // Branch doughnut
+        new Chart(document.getElementById('branchChart'), {
+          type: 'doughnut',
+          data: { labels: data.branch.labels, datasets: [{ data: data.branch.data, backgroundColor: palette, borderWidth: 0 }] },
+          options: { plugins: { legend: { labels: { color: '#f8fafc' } } } }
+        });
+        // Company bar
+        new Chart(document.getElementById('companyChart'), {
+          type: 'bar',
+          data: { labels: data.company.labels, datasets: [{ label: 'Placements', data: data.company.data, backgroundColor: '#3b82f6', borderRadius: 6 }] },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+              y: { ticks: { color: tickColor }, grid: { color: gridColor }, beginAtZero: true }
+            }
+          }
+        });
+        // Feature 8: Monthly trend line chart
+        if (data.monthly && document.getElementById('monthlyChart')) {
+          new Chart(document.getElementById('monthlyChart'), {
+            type: 'line',
+            data: {
+              labels: data.monthly.labels,
+              datasets: [
+                { label: 'Total Apps', data: data.monthly.total, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.1)', fill:true, tension:.4 },
+                { label: 'Placed',     data: data.monthly.placed, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.1)', fill:true, tension:.4 }
+              ]
+            },
+            options: {
+              plugins: { legend: { labels: { color: '#f8fafc' } } },
+              scales: {
+                x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+                y: { ticks: { color: tickColor }, grid: { color: gridColor }, beginAtZero: true }
+              }
+            }
+          });
+        }
+        // Feature 8: CGPA distribution
+        if (data.cgpa && document.getElementById('cgpaChart')) {
+          new Chart(document.getElementById('cgpaChart'), {
+            type: 'bar',
+            data: {
+              labels: data.cgpa.labels,
+              datasets: [{ label: 'Students', data: data.cgpa.data, backgroundColor: palette, borderRadius: 6 }]
+            },
+            options: {
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+                y: { ticks: { color: tickColor }, grid: { color: gridColor }, beginAtZero: true }
+              }
+            }
+          });
+        }
+      });
+  }
+
+  // Feature 9: ML Prediction
+  async function runPrediction() {
+    const cgpa   = parseFloat(document.getElementById('pred-cgpa').value);
+    const branch = document.getElementById('pred-branch').value;
+    const skills = document.getElementById('pred-skills').value;
+    const box    = document.getElementById('pred-result');
+    if (!cgpa) { alert('Please enter CGPA'); return; }
+    box.style.display = 'block';
+    box.style.background = 'rgba(59,130,246,.07)';
+    box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Predicting...';
+    try {
+      const res  = await fetch('/api/predict_placement', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({cgpa, branch, skills})
+      });
+      const data = await res.json();
+      if (data.probability === null || data.probability === undefined) {
+        box.style.background = 'rgba(245,158,11,.07)';
+        box.innerHTML = `<p style="color:#f59e0b;">${data.message || data.verdict}</p>`;
+      } else {
+        const color = data.probability >= 70 ? '#10b981' : (data.probability >= 45 ? '#f59e0b' : '#ef4444');
+        box.style.background = `rgba(${data.probability >= 70 ? '16,185,129' : (data.probability >= 45 ? '245,158,11' : '239,68,68')},.07)`;
+        box.innerHTML = `
+          <div style="font-size:2.5rem;font-weight:800;color:${color};">${data.probability}%</div>
+          <div style="font-size:1.1rem;font-weight:600;color:${color};margin-top:.25rem;">${data.verdict}</div>
+          <div style="color:#94a3b8;font-size:.85rem;margin-top:.4rem;">Placement probability for CGPA ${cgpa}, ${branch}</div>`;
+      }
+    } catch(e) {
+      box.innerHTML = '<p style="color:#ef4444;">Error running prediction. Please try again.</p>';
+    }
+  }
+</script>
+{% endblock %}
